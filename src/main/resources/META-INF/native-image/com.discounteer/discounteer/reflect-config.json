@@ -1,0 +1,13 @@
+[
+  { "name": "org.eclipse.angus.mail.imap.IMAPStore", "methods": [{ "name": "<init>", "parameterTypes": ["jakarta.mail.Session", "jakarta.mail.URLName"] }] },
+  { "name": "org.eclipse.angus.mail.imap.IMAPSSLStore", "methods": [{ "name": "<init>", "parameterTypes": ["jakarta.mail.Session", "jakarta.mail.URLName"] }] },
+  { "name": "org.eclipse.angus.mail.smtp.SMTPTransport", "methods": [{ "name": "<init>", "parameterTypes": ["jakarta.mail.Session", "jakarta.mail.URLName"] }] },
+  { "name": "org.eclipse.angus.mail.smtp.SMTPSSLTransport", "methods": [{ "name": "<init>", "parameterTypes": ["jakarta.mail.Session", "jakarta.mail.URLName"] }] },
+  { "name": "org.eclipse.angus.mail.handlers.text_plain", "allDeclaredConstructors": true },
+  { "name": "org.eclipse.angus.mail.handlers.text_html", "allDeclaredConstructors": true },
+  { "name": "org.eclipse.angus.mail.handlers.text_xml", "allDeclaredConstructors": true },
+  { "name": "org.eclipse.angus.mail.handlers.multipart_mixed", "allDeclaredConstructors": true },
+  { "name": "org.eclipse.angus.mail.handlers.message_rfc822", "allDeclaredConstructors": true },
+  { "name": "org.eclipse.angus.mail.handlers.image_gif", "allDeclaredConstructors": true },
+  { "name": "org.eclipse.angus.mail.handlers.image_jpeg", "allDeclaredConstructors": true }
+]

@@ -1,0 +1,14 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "^web/.*$" },
+      { "pattern": "^db/migration/.*\\.sql$" },
+      { "pattern": "^simplelogger\\.properties$" },
+      { "pattern": "^META-INF/javamail\\..*$" },
+      { "pattern": "^META-INF/mailcap.*$" },
+      { "pattern": "^META-INF/mimetypes\\.default$" },
+      { "pattern": "^META-INF/services/.*$" },
+      { "pattern": "^org/jsoup/.*\\.properties$" }
+    ]
+  }
+}

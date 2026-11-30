@@ -1,0 +1,105 @@
+# Discounteer + PostgreSQL 17. Memory is kept low through application and Postgres settings;
+# no container resource limits are set.
+#
+#   cp .env.example .env   # then set APP_SECRET and POSTGRES_PASSWORD
+#   docker compose up -d --build
+#   open http://localhost:8080
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: discounteer
+      POSTGRES_USER: discounteer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    # Small-footprint tuning: Discounteer needs a handful of connections and tiny working sets.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - effective_cache_size=128MB
+      - -c
+      - max_connections=20
+      - -c
+      - wal_buffers=1MB
+      - -c
+      - max_wal_size=256MB
+      - -c
+      - min_wal_size=32MB
+      - -c
+      - jit=off
+      - -c
+      - max_worker_processes=2
+      - -c
+      - max_parallel_workers=0
+      - -c
+      - max_parallel_workers_per_gather=0
+      - -c
+      - max_parallel_maintenance_workers=0
+      - -c
+      - autovacuum_max_workers=1
+    volumes:
+      # Named volume by default; on Unraid set POSTGRES_DATA=/mnt/user/appdata/discounteer/postgres
+      - ${POSTGRES_DATA:-db-data}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U discounteer -d discounteer"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      # Absolute path needed when the compose file lives elsewhere (e.g. Unraid Compose Manager).
+      context: ${DISCOUNTEER_SRC:-.}
+      target: ${DISCOUNTEER_TARGET:-native}
+    image: discounteer:${DISCOUNTEER_TARGET:-native}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      DATABASE_URL: postgres://discounteer:${POSTGRES_PASSWORD}@db:5432/discounteer
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-300}
+      ENGAGEMENT_ENABLED: ${ENGAGEMENT_ENABLED:-true}
+      # Pre-fills Admin -> jev decision model (http://jev:8017 when using the jev profile below).
+      JEV_URL: ${JEV_URL:-http://jev:8017}
+    ports:
+      - "${PORT:-8080}:8080"
+    labels:
+      # Adds "WebUI" to the container's menu on Unraid; ignored elsewhere.
+      net.unraid.docker.webui: "http://[IP]:[PORT:8080]/"
+    # Lets the app reach a language model (e.g. Ollama) running on the Docker host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Optional: the jev decision model (github.com/feder-cr/jev). Start with: docker compose --profile jev up -d
+  jev:
+    profiles: ["jev"]
+    build:
+      context: ${DISCOUNTEER_SRC:-.}/jev
+      args:
+        JEV_RELEASE: ${JEV_RELEASE:-jevos-v5}
+    image: jev:${JEV_RELEASE:-jevos-v5}
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      JEV_THREADS: ${JEV_THREADS:-4}
+      JEV_API_KEY: ${JEV_API_KEY:-}
+    volumes:
+      # The model is downloaded here on first start and kept across rebuilds.
+      # On Unraid set JEV_MODEL_DATA=/mnt/user/appdata/jev/model
+      - ${JEV_MODEL_DATA:-jev-model}:/model
+    # Internal only: Discounteer talks to it over the compose network. Add ports: ["8017:8017"] to expose it.
+
+volumes:
+  db-data:
+  jev-model:
